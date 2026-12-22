@@ -1,14 +1,13 @@
 {
-  "name": "frontend",
+  "name": "chiflitos-app",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "private": true,
+  "type": "module",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "typecheck": "tsc --noEmit"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource-variable/figtree": "^5.3.1",

@@ -1,0 +1,42 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'Figtree Variable', sans-serif;
+  --color-hoja: #17533a;
+  --color-hoja-2: #1f7a4d;
+  --color-hoja-3: #e2f2e6;
+  --color-maiz: #ffc62e;
+  --color-maiz-2: #fff0bf;
+  --color-papaya: #cf4a0c;
+  --color-papaya-2: #ffe3d2;
+  --color-mora: #7b2d52;
+  --color-mora-2: #f8e2ec;
+  --color-tomate: #b3261e;
+  --color-tomate-2: #fde4e0;
+  --color-fondo: #fffaf0;
+  --color-tinta: #2a2119;
+  --color-tinta-2: #665848;
+  --color-linea: #eadfca;
+}
+@layer base {
+  html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+  body { background: var(--color-fondo); color: var(--color-tinta); font-family: var(--font-sans); overscroll-behavior-y: none; }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 700; text-wrap: balance; }
+  button, a, input, select, textarea { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled) { cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--color-papaya); outline-offset: 2px; }
+  input[type='number'] { appearance: textfield; }
+}
+@utility cifra { font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) {
+  .sube { animation: sube 0.18s ease-out; }
+  @keyframes sube { from { transform: translateY(24px); opacity: 0; } }
+}
+/* Al imprimir solo sale el comprobante */
+@media print {
+  body * { visibility: hidden; }
+  .recibo, .recibo * { visibility: visible; }
+  .recibo { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: 80mm; border: 0 !important; box-shadow: none !important; }
+  .no-print { display: none !important; }
+}
