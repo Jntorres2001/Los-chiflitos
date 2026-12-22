@@ -10,6 +10,7 @@ import { VOIDABLE, voidOperation } from '../services/void.js';
 const api = new Api();
 export const salesRouter = api.router;
 
+const dmy = (d: string) => d.split('-').reverse().join('/');
 const samePrice = (expected: string, total: ReturnType<typeof sum>) => {
   if (!total.eq(expected)) throw conflict(`Los precios cambiaron. El total ahora es ${usd(total)}. Revisa y confirma otra vez.`, 'price_changed');
 };
@@ -175,7 +176,7 @@ api.post('/orders', 'orders.manage', z.object({
   const o = await db.insert('orders', { customer_id: c.id, delivery_date: b.deliveryDate, delivery_time: b.deliveryTime ?? null, total: total.toFixed(2), notes: b.notes, user_id: user.id });
   for (const l of lines) await db.insert('order_items', { order_id: o.id, product_id: l.productId, qty: l.qty.toFixed(4), unit_price: l.unitPrice.toFixed(2), total: l.gross.toFixed(2) });
   await logEvent(db, user, {
-    type: 'order', description: `Pedido #${o.id} de ${c.name} para el ${b.deliveryDate}${b.deliveryTime ? ` a las ${b.deliveryTime}` : ''}`,
+    type: 'order', description: `Pedido #${o.id} de ${c.name} para el ${dmy(b.deliveryDate)}${b.deliveryTime ? ` a las ${b.deliveryTime}` : ''}`,
     entity: ['order', o.id], amount: total.toFixed(2), details: { lines: [...lineTexts(lines), ...(b.notes ? [b.notes] : [])] },
   });
   await addAdvance(db, user, o, c.name, b.advance);
@@ -184,7 +185,7 @@ api.post('/orders', 'orders.manage', z.object({
 api.put('/orders/:id', 'orders.manage', z.object({ deliveryDate: zDate, deliveryTime: zTime, notes: zText(500) }), async ({ db, user, id, body: b }) => {
   const o = await openOrder(db, id);
   await db.rows('UPDATE orders SET delivery_date = $2, delivery_time = $3, notes = $4 WHERE id = $1', [id, b.deliveryDate, b.deliveryTime ?? null, b.notes]);
-  await logEvent(db, user, { type: 'order_status', description: `Se cambió la entrega del pedido #${id} de ${o.customer_name}: ${b.deliveryDate} ${b.deliveryTime ?? ''}`.trim(), entity: ['order', id] });
+  await logEvent(db, user, { type: 'order_status', description: `Se cambió la entrega del pedido #${id} de ${o.customer_name}: ${dmy(b.deliveryDate)} ${b.deliveryTime ?? ''}`.trim(), entity: ['order', id] });
 });
 api.post('/orders/:id/status', 'orders.manage', z.object({ status: z.enum(['pending', 'confirmed', 'preparing', 'ready']) }), async ({ db, user, id, body: b }) => {
   const o = await openOrder(db, id);

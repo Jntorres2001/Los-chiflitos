@@ -21,9 +21,9 @@ export function Finances() {
             {(p.sales_without_cost > 0 || p.waste_without_cost > 0) && <div className="mt-3"><Notice>{p.sales_without_cost === 0 ? 'Hay desperdicios sin costo' : p.sales_without_cost === 1 ? 'Una venta no tiene el costo completo' : `${p.sales_without_cost} ventas no tienen el costo completo`}, así que la ganancia real es menor. Crea las recetas y registra las compras para que sea exacta.</Notice></div>}
             <Section title="Cómo se calcula">
               <Card>
-                <Line label={`Ventas (${p.sales_count})`} value={usd(p.sales)} /><Line label="Lo que costó prepararlo" value={neg(p.cost)} minus /><Rule />
+                <Line label={`Ventas (${p.sales_count})`} value={usd(p.sales)} /><Line label="Lo que costó prepararlo" value={neg(p.cost)} minus={cents(p.cost) > 0} /><Rule />
                 <Line strong label="Queda de las ventas" value={usd(p.gross)} />
-                <Line label="Gastos del negocio" value={neg(p.operating)} minus /><Line label="Gastos de producción (gas, empaques)" value={neg(p.production)} minus /><Line label="Desperdicios" value={neg(p.waste)} minus />
+                <Line label="Gastos del negocio" value={neg(p.operating)} minus={cents(p.operating) > 0} /><Line label="Gastos de producción (gas, empaques)" value={neg(p.production)} minus={cents(p.production) > 0} /><Line label="Desperdicios" value={neg(p.waste)} minus={cents(p.waste) > 0} />
                 {cents(p.stock_diff) !== 0 && <Line label="Diferencias al contar inventario" value={usd(p.stock_diff)} minus={cents(p.stock_diff) < 0} />}
                 {cents(p.cash_diff) !== 0 && <Line label="Faltantes y sobrantes de caja" value={usd(p.cash_diff)} minus={cents(p.cash_diff) < 0} />}
                 {cents(p.other_income) !== 0 && <Line label="Otros ingresos" value={usd(p.other_income)} />}
@@ -42,9 +42,9 @@ export function Finances() {
               <div className="mb-3 rounded-3xl bg-maiz p-5"><span className="block font-semibold">Puedes retirar hasta</span><span className="cifra font-display text-4xl font-bold">{usd(n.can_withdraw)}</span><span className="mt-1 block leading-snug">{cents(n.can_withdraw) ? 'Sin tocar el dinero con el que trabaja el negocio.' : 'Por ahora es mejor dejar el dinero en el negocio.'}</span></div>
               <Card>
                 {n.money.map((m: any) => <Line key={m.name} label={m.name} value={usd(m.amount)} />)}<Line strong label="Dinero disponible" value={usd(n.available)} /><Rule />
-                <Line label="Nos deben los clientes" value={usd(n.receivable)} /><Line label="Inventario (lo que costó)" value={usd(n.stock)} /><Line label="Debemos a proveedores" value={neg(n.payable)} minus /><Line label="Anticipos de pedidos sin entregar" value={neg(n.advances)} minus />
+                <Line label="Nos deben los clientes" value={usd(n.receivable)} /><Line label="Inventario (lo que costó)" value={usd(n.stock)} /><Line label="Debemos a proveedores" value={neg(n.payable)} minus={cents(n.payable) > 0} /><Line label="Anticipos de pedidos sin entregar" value={neg(n.advances)} minus={cents(n.advances) > 0} />
               </Card>
-              <Card className="mt-3"><Line label="Ganancia desde el inicio" value={usd(n.profit_total)} /><Line label="Ya retirado" value={neg(n.withdrawn_total)} minus /><Line strong label="Ganancia que queda" value={usd(n.profit_kept)} /></Card>
+              <Card className="mt-3"><Line label="Ganancia desde el inicio" value={usd(n.profit_total)} /><Line label="Ya retirado" value={neg(n.withdrawn_total)} minus={cents(n.withdrawn_total) > 0} /><Line strong label="Ganancia que queda" value={usd(n.profit_kept)} /></Card>
               <p className="mt-2 text-tinta-2">Lo que puedes retirar es la ganancia que queda, pero nunca más que el dinero disponible después de apartar lo de proveedores y anticipos.{n.sales_without_cost > 0 && ' Como hay ventas sin costo, puede salir más alto de lo real.'}</p>
             </Section>
           </>

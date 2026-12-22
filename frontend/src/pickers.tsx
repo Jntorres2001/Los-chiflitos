@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Plus, Trash2, UserPlus } from 'lucide-react';
 import { useGet, useLists, useMe, useSend, type Customer, type Ingredient } from './api';
-import { cents, plain, qty, usd } from './format';
+import { cents, plain, qty, unitName, usd } from './format';
 import { Button, Choice, Empty, Field, List, Load, Money, Qty, Row, SearchBox, Select, Sheet, Text } from './ui';
 
 export type CustomerLite = Pick<Customer, 'id' | 'name' | 'phone' | 'balance'>;
@@ -50,7 +50,7 @@ export function IngredientLines({ lines, onChange, withCost, addLabel = 'Agregar
   const unit = (id: number) => units.find((u) => u.id === id)?.name ?? '';
   return (
     <>
-      {lines.length > 0 && <div className="mb-3"><List>{lines.map((l, i) => <Row key={l.id} title={l.name} text={`${qty(l.qty)} ${unit(l.unitId)}`} right={withCost ? usd(l.total) : undefined} onClick={() => setEdit(i)} />)}</List></div>}
+      {lines.length > 0 && <div className="mb-3"><List>{lines.map((l, i) => <Row key={l.id} title={l.name} text={`${qty(l.qty)} ${unitName(unit(l.unitId), l.qty)}`} right={withCost ? usd(l.total) : undefined} onClick={() => setEdit(i)} />)}</List></div>}
       <Button tone="maiz" icon={Plus} onClick={() => setEdit('new')}>{addLabel}</Button>
       {edit !== null && (
         <LineSheet line={edit === 'new' ? null : lines[edit]} taken={lines.map((l) => l.id)} withCost={withCost} onClose={() => setEdit(null)}

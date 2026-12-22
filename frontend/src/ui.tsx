@@ -134,16 +134,18 @@ const number = (v: string, places: number) => {
   const [a, ...b] = s.split('.');
   return b.length ? `${a || '0'}.${b.join('').slice(0, places)}` : a;
 };
+/** Al tocar un número ya escrito se marca todo, para reemplazarlo sin borrarlo antes. */
+const selectAll = (e: { currentTarget: HTMLInputElement }) => { const el = e.currentTarget; if (el.value) setTimeout(() => el.select(), 0); };
 export function Money({ value, onChange, big, ...p }: InputProps & { big?: boolean }) {
   return (
     <span className="relative block">
       <span className={cx('absolute top-1/2 left-4 -translate-y-1/2 font-bold text-tinta-2', big ? 'text-3xl' : 'text-lg')}>$</span>
-      <input placeholder="0.00" {...p} inputMode="decimal" autoComplete="off" value={value} onChange={(e) => onChange(number(e.target.value, 2))} className={cx(BOX, 'cifra', big ? 'min-h-18 pl-11 text-3xl font-bold' : 'min-h-14 pl-9')} />
+      <input placeholder="0.00" {...p} inputMode="decimal" autoComplete="off" value={value} onFocus={selectAll} onChange={(e) => onChange(number(e.target.value, 2))} className={cx(BOX, 'cifra', big ? 'min-h-18 pl-11 text-3xl font-bold' : 'min-h-14 pl-9')} />
       {big && value && <button type="button" aria-label="Borrar" onClick={() => onChange('')} className="absolute top-1/2 right-2 grid size-12 -translate-y-1/2 place-items-center text-tinta-2"><Delete /></button>}
     </span>
   );
 }
-export const Qty = ({ value, onChange, className, ...p }: InputProps) => <input placeholder="0" {...p} inputMode="decimal" autoComplete="off" value={value} onChange={(e) => onChange(number(e.target.value, 3))} className={cx(BOX, 'cifra min-h-14', className)} />;
+export const Qty = ({ value, onChange, className, ...p }: InputProps) => <input placeholder="0" {...p} inputMode="decimal" autoComplete="off" value={value} onFocus={selectAll} onChange={(e) => onChange(number(e.target.value, 3))} className={cx(BOX, 'cifra min-h-14', className)} />;
 export const Select = ({ value, onChange, children, className, ...p }: { value: string | number; onChange: (v: string) => void; children: ReactNode; className?: string; 'aria-label'?: string }) => <select {...p} value={value} onChange={(e) => onChange(e.target.value)} className={cx(BOX, 'min-h-14 pr-2', className)}>{children}</select>;
 export const DateInput = ({ value, onChange, min }: { value: string; onChange: (v: string) => void; min?: string }) => <input type="date" value={value} min={min} onChange={(e) => onChange(e.target.value)} className={cx(BOX, 'min-h-14')} />;
 export function Toggle({ on, onChange, label, hint }: { on: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
@@ -188,6 +190,7 @@ export const methodIcon = (m: Pick<Method, 'kind'>) => ({ cash: Banknote, bank: 
 // ───────────── Fechas de los filtros ─────────────
 export interface Range { from: string; to: string }
 export function useRange(initial: 'hoy' | 'mes' = 'hoy') { const t = today(); return useState<Range>(initial === 'hoy' ? { from: t, to: t } : { from: `${t.slice(0, 8)}01`, to: t }); }
+const showChip = (el: HTMLElement | null) => { const box = el?.parentElement; if (el && box && el.offsetLeft + el.offsetWidth > box.offsetLeft + box.clientWidth) box.scrollLeft = el.offsetLeft - box.offsetLeft - (box.clientWidth - el.offsetWidth) / 2; };
 export function RangePicker({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
   const t = today(), monday = addDays(t, -((new Date(`${t}T12:00:00Z`).getUTCDay() + 6) % 7));
   const lastMonthEnd = addDays(`${t.slice(0, 8)}01`, -1);
@@ -198,7 +201,7 @@ export function RangePicker({ value, onChange }: { value: Range; onChange: (r: R
   return (
     <div className="mb-4">
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
-        {presets.map(([n, r]) => <button key={n} type="button" aria-pressed={!custom && match === n} onClick={() => { setCustom(false); onChange(r); }} className={chip(!custom && match === n)}>{n}</button>)}
+        {presets.map(([n, r]) => <button key={n} type="button" ref={!custom && match === n ? showChip : undefined} aria-pressed={!custom && match === n} onClick={() => { setCustom(false); onChange(r); }} className={chip(!custom && match === n)}>{n}</button>)}
         <button type="button" aria-pressed={custom} onClick={() => setCustom(true)} className={chip(custom)}>Elegir fechas</button>
       </div>
       {custom && (

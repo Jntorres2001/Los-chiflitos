@@ -110,7 +110,7 @@ api.get('/products/:id/recipe', 'production.create', async ({ db, id, can }) => 
     },
     unit_cost: cost?.toFixed(4) ?? null,
     versions: costs ? await db.rows(`SELECT r.version, r.yield_qty, r.created_at, r.active, u.full_name AS user_name,
-        (SELECT string_agg(trim_scale(ri.qty) || ' ' || un.name || ' de ' || i.name, ', ' ORDER BY ri.id) FROM recipe_items ri JOIN ingredients i ON i.id = ri.ingredient_id JOIN units un ON un.id = ri.unit_id WHERE ri.recipe_id = r.id) AS items
+        (SELECT string_agg(trim_scale(ri.qty) || ' ' || CASE WHEN ri.qty = 1 THEN regexp_replace(regexp_replace(un.name, 'dades$', 'dad'), '^(\\w+)s\\M', '\\1') ELSE un.name END || ' de ' || i.name, ', ' ORDER BY ri.id) FROM recipe_items ri JOIN ingredients i ON i.id = ri.ingredient_id JOIN units un ON un.id = ri.unit_id WHERE ri.recipe_id = r.id) AS items
       FROM recipes r JOIN users u ON u.id = r.user_id WHERE product_id = $1 ORDER BY version DESC`, [id]) : [],
   };
 });

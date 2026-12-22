@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { CheckCircle2, Plus } from 'lucide-react';
 import { useGet, useLists, useMe, useSend, type Ingredient, type Product } from '../api';
-import { cents, plain, qty, usd, when } from '../format';
+import { cents, plain, qty, unitName, usd, when } from '../format';
 import { IngredientForm, IngredientLines, type IngLine } from '../pickers';
 import { Button, Card, Choice, Empty, Field, Line, List, Load, Money, Notice, Page, Qty, Row, SearchBox, Section, Select, Sheet, Stepper, Tag, Text, useUi } from '../ui';
 import { VoidButton } from '../void';
@@ -27,7 +27,7 @@ export function Inventory() {
           <Load q={ings}>{(all) => {
             const rows = all.filter((i) => i.active && match(i.name)).sort((a, b) => Number(b.low) - Number(a.low));
             return rows.length ? <List>{rows.map((i) => (
-              <Row key={i.id} title={i.name} text={i.unit_cost ? `${usd(i.unit_cost)} por ${i.unit}` : 'Sin costo todavía'} right={i.started ? `${i.stock} ${i.unit}` : '—'} sub={Number(i.stock) < 0 ? <Tag tone="tomate">Hay que contar</Tag> : i.low ? <Tag tone="papaya">Se acaba</Tag> : undefined} onClick={() => choose(fromIng(i))} />
+              <Row key={i.id} title={i.name} text={i.unit_cost ? `${usd(i.unit_cost)} por ${unitName(i.unit)}` : 'Sin costo todavía'} right={i.started ? `${i.stock} ${i.unit}` : '—'} sub={Number(i.stock) < 0 ? <Tag tone="tomate">Hay que contar</Tag> : i.low ? <Tag tone="papaya">Se acaba</Tag> : undefined} onClick={() => choose(fromIng(i))} />
             ))}</List> : <Empty>No hay ingredientes así.</Empty>;
           }}</Load>
           {can('purchases.manage') && <Button tone="maiz" icon={Plus} className="mt-4" onClick={() => setCreating(true)}>Ingrediente nuevo</Button>}
@@ -132,7 +132,7 @@ function ProduceForm({ p, onBack }: { p: Product; onBack: () => void }) {
       <Stepper value={n} onChange={setCount} label={p.name} />
       <div className="mt-3 grid grid-cols-4 gap-2">{[10, 20, 30, 50].map((x) => <button key={x} type="button" onClick={() => setCount(x)} className="cifra min-h-12 rounded-xl border-2 border-linea bg-white font-bold">{x}</button>)}</div>
       {n > 0 && <Load q={rec}>{() => custom ? <Section title="Lo que usaste"><IngredientLines lines={custom} onChange={setCustom} /></Section>
-        : recipe ? <Section title="Se va a descontar" action={<button type="button" onClick={() => setCustom(auto)} className="min-h-11 font-semibold text-hoja underline">Usé otra cantidad</button>}><Card>{auto.map((l) => <Line key={l.id} label={l.name} value={`${l.qty} ${units.find((u) => u.id === l.unitId)?.name ?? ''}`} />)}</Card></Section>
+        : recipe ? <Section title="Se va a descontar" action={<button type="button" onClick={() => setCustom(auto)} className="min-h-11 font-semibold text-hoja underline">Usé otra cantidad</button>}><Card>{auto.map((l) => <Line key={l.id} label={l.name} value={`${l.qty} ${unitName(units.find((u) => u.id === l.unitId)?.name ?? '', l.qty)}`} />)}</Card></Section>
         : <div className="mt-5"><Notice>Este producto no tiene receta, así que no sabremos cuánto costó.{can('recipes.manage') && <Link to={`/productos/${p.id}/receta`} className="mt-1 block py-1 font-bold underline">Crear la receta</Link>}</Notice><Button tone="plano" onClick={() => setCustom([])}>Anotar los ingredientes que usé</Button></div>}</Load>}
       {n > 0 && (askBad
         ? <Section title="¿Cuántas salieron mal?"><Stepper value={bad} onChange={setBad} label="dañadas" />{bad > 0 && <div className="mt-3"><Choice value={why} onChange={setWhy} options={REASONS.filter((r) => ['burned', 'damaged', 'prep_error', 'other'].includes(r.value))} /></div>}</Section>

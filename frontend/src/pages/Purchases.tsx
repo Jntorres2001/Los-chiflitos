@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { ArrowDown, ArrowUp, Pencil, Plus, Truck } from 'lucide-react';
 import { useGet, useSend } from '../api';
-import { cents, day, fromCents, plain, today, usd, when } from '../format';
+import { cents, day, fromCents, plain, today, unitName, usd, when } from '../format';
 import { IngredientLines, type IngLine } from '../pickers';
 import { Button, Card, Choice, cx, DateInput, Empty, Field, Line, List, Load, MethodPicker, Money, Notice, Page, RangePicker, Row, SearchBox, Section, Sheet, Tag, Text, useRange, useUi } from '../ui';
 import { VoidButton } from '../void';
@@ -145,7 +145,7 @@ export function SupplierPage() {
             {prices.length > 0 && (
               <Section title="Precios que nos ha dado"><List>{prices.map((h: any, i: number) => {
                 const up = h.before !== null && Number(h.price) > Number(h.before), down = h.before !== null && Number(h.price) < Number(h.before);
-                return <Row key={i} title={h.name} text={`${day(h.created_at)} · por ${h.unit}`} right={<span className="inline-flex items-center gap-1">{up && <ArrowUp size={18} className="text-tomate" aria-label="subió" />}{down && <ArrowDown size={18} className="text-hoja-2" aria-label="bajó" />}{usd(h.price)}</span>} sub={up || down ? `antes ${usd(h.before)}` : undefined} />;
+                return <Row key={i} title={h.name} text={`${day(h.created_at)} · por ${unitName(h.unit)}`} right={<span className="inline-flex items-center gap-1">{up && <ArrowUp size={18} className="text-tomate" aria-label="subió" />}{down && <ArrowDown size={18} className="text-hoja-2" aria-label="bajó" />}{usd(h.price)}</span>} sub={up || down ? `antes ${usd(h.before)}` : undefined} />;
               })}</List></Section>
             )}
             {edit && <SupplierForm s={s} onClose={() => setEdit(false)} onSaved={() => setEdit(false)} />}

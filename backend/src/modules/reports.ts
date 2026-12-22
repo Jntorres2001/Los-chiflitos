@@ -189,7 +189,7 @@ export const REPORTS: Record<string, { name: string; live?: boolean; build: Buil
     const r = (item: string, value: Num) => ({ item, value: D(value).toFixed(2) });
     return {
       title: 'Ganancias', columns: [col('item', 'Concepto'), col('value', 'Valor', 'money')],
-      note: p.sales_without_cost ? `${p.sales_without_cost} ventas no tienen el costo completo. La ganancia real es menor.` : 'Las compras de ingredientes no se restan aquí porque ya están dentro del costo de lo vendido.',
+      note: p.sales_without_cost ? `${p.sales_without_cost === 1 ? 'Una venta no tiene' : `${p.sales_without_cost} ventas no tienen`} el costo completo. La ganancia real es menor.` : 'Las compras de ingredientes no se restan aquí porque ya están dentro del costo de lo vendido.',
       rows: [r('Ventas', p.sales), r('Costo de lo vendido', D(p.cost).neg()), r('Ganancia antes de gastos', p.gross), r('Gastos del negocio', D(p.operating).neg()), r('Gastos de producción', D(p.production).neg()), r('Desperdicios', D(p.waste).neg()),
         r('Diferencias de inventario', p.stock_diff), r('Diferencias y ajustes de caja', p.cash_diff), r('Otros ingresos', p.other_income), r('GANANCIA ESTIMADA', p.net), r('— Dinero recibido de clientes', p.received), r('— Quedó fiado', p.credit_given), r('— Compras de ingredientes', p.purchases), r('— Inversiones', p.investment), r('— Retiros personales', p.withdrawals)],
     };

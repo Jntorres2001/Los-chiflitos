@@ -10,7 +10,7 @@ import { zPayments } from '../services/sales.js';
 const api = new Api();
 export const purchasesRouter = api.router;
 
-const ITEMS = `(SELECT string_agg(trim_scale(i.qty) || ' ' || u.name || ' de ' || g.name, ', ' ORDER BY i.id) FROM purchase_items i JOIN ingredients g ON g.id = i.ingredient_id JOIN units u ON u.id = i.unit_id WHERE i.purchase_id = p.id)`;
+const ITEMS = `(SELECT string_agg(trim_scale(i.qty) || ' ' || CASE WHEN i.qty = 1 THEN regexp_replace(regexp_replace(u.name, 'dades$', 'dad'), '^(\\w+)s\\M', '\\1') ELSE u.name END || ' de ' || g.name, ', ' ORDER BY i.id) FROM purchase_items i JOIN ingredients g ON g.id = i.ingredient_id JOIN units u ON u.id = i.unit_id WHERE i.purchase_id = p.id)`;
 
 api.post('/purchases', 'purchases.manage', z.object({
   supplierId: zId.nullish(),

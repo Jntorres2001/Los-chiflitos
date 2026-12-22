@@ -1,0 +1,66 @@
+# Todo el sistema: base de datos, aplicación, copias diarias y HTTPS.
+# Se instala con:  bash scripts/instalar.sh
+name: chiflitos
+
+services:
+  db:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: chiflitos
+      POSTGRES_DB: chiflitos
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Falta DB_PASSWORD en el archivo .env}
+    volumes:
+      - datos:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U chiflitos -d chiflitos"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://chiflitos:${DB_PASSWORD}@db:5432/chiflitos
+      SETUP_CODE: ${SETUP_CODE:?Falta SETUP_CODE en el archivo .env}
+      SECURE_COOKIES: ${SECURE_COOKIES:-true}
+
+  copias:
+    image: postgres:18-bookworm
+    restart: unless-stopped
+    depends_on:
+      # Espera a la aplicación para no copiar una base todavía vacía
+      app:
+        condition: service_healthy
+    environment:
+      PGHOST: db
+      PGUSER: chiflitos
+      PGDATABASE: chiflitos
+      PGPASSWORD: ${DB_PASSWORD}
+      DIAS_A_GUARDAR: ${DIAS_A_GUARDAR:-30}
+      TZ: America/Guayaquil
+    volumes:
+      - ./backups:/copias
+      - ./scripts/copia-diaria.sh:/copia-diaria.sh:ro
+    entrypoint: ["bash", "/copia-diaria.sh"]
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [app]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DIRECCION: ${DIRECCION:?Falta DIRECCION en el archivo .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificados:/data
+
+volumes:
+  datos:
+  certificados:

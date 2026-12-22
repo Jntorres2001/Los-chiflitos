@@ -35,6 +35,8 @@
 }
 /* Al imprimir solo sale el comprobante */
 @media print {
+  /* Lo de atrás no ocupa espacio: así sale una sola hoja, también desde una ventana abierta. */
+  main { height: 0; overflow: hidden; }
   body * { visibility: hidden; }
   .recibo, .recibo * { visibility: visible; }
   .recibo { position: absolute; inset: 0 auto auto 0; width: 100%; max-width: 80mm; border: 0 !important; box-shadow: none !important; }

@@ -34,7 +34,7 @@ export function Home() {
           {!d.cash_open && (me.can('cash.operate')
             ? <Link to="/caja" className="mb-4 flex items-center gap-3 rounded-3xl border-2 border-papaya bg-papaya-2 p-4"><Banknote className="shrink-0 text-papaya" size={32} /><span className="flex-1 leading-snug"><b className="block text-lg">La caja está cerrada</b>Toca aquí para abrirla y empezar el día.</span><ChevronRight /></Link>
             : <div className="mb-4 rounded-3xl bg-papaya-2 p-4 leading-snug"><b className="block text-lg">La caja está cerrada</b>Pide a la administradora que la abra para recibir efectivo.</div>)}
-          <div className="grid grid-cols-2 gap-3">{tiles.map(([, el]) => el)}</div>
+          <div className="grid grid-cols-2 gap-3">{tiles.map(([, el], i) => (tiles.length % 2 && i === tiles.length - 2 ? <div key={el.key} className="col-span-2 grid">{el}</div> : el))}</div>
           {d.alerts.length > 0 && (
             <Section title="Atención">
               <List>{d.alerts.map((a: any, i: number) => <Row key={i} icon={a.kind === 'warn' ? TriangleAlert : Bell} title={a.text} to={a.link} />)}</List>
